@@ -356,15 +356,18 @@ $('#fm').innerHTML='<div class="ok"><svg class="i"><use href="#ck"/></svg><h3>Yo
 <div class="cf"><input class="cin" id="cin" placeholder="Ask in any language" maxlength="1000" autocomplete="off" aria-label="Message"><button class="csend" id="csend" type="button" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></div>
 </div>
 <button class="dockbtn" id="dockbtn" type="button" aria-label="Chat with Ilerix"><exode-mascot src="tuki.exode" style="width:240px"></exode-mascot><span class="mfb"><i class="lm"></i></span><span class="cbadge" id="cbadge">1</span></button>
-</div>
-<script>
+</div><script>
 (function(){
 var $=function(s){return document.querySelector(s)};
 var win=$('#cw'),body=$('#cbd'),inp=$('#cin'),typ=$('#ctyp'),badge=$('#cbadge'),st=$('#cst'),dot=$('#cdot'),end=$('#cend');
-var LEAD_ENDPOINT='';
-var SYS="You are Ilerix, the friendly assistant. Ilerix is a sexual health platform that is opening soon (people can join the waitlist on this page). It offers private chat in Shona, Ndebele, Yoruba, Igbo, Hausa and English, camera-guided screening support that helps people decide on next steps and does not diagnose, a network of verified experts (doctors, counsellors, pharmacists, educators) reachable by chat, voice or video, and privacy controls so people choose what an expert sees. Rules: be warm, calm and non-judgemental; keep answers under 80 words; reply in the language the person writes in when it is one of the supported languages; never diagnose or give prescriptions; for emergencies tell them to contact local emergency services; never invent prices, launch dates, locations or features that are not listed here. If the person needs a human, is distressed, or you cannot answer, end your reply with [[HUMAN]].";
+
+var API='https://ilerix-web-assistant.vercel.app';
+var CHAT_ENDPOINT=API+'/api/chat';
+var LEAD_ENDPOINT=''; // optional: your lead-capture URL (POST JSON {name,email,phone,message})
+
 var AG=[/\b(speak|talk|chat)\s+(to|with)\s+(a\s+|an\s+)?(human|agent|person|representative|rep|staff|support)\b/i,/\b(human|live)\s+(agent|support|help|chat)\b/i,/\btransfer\s+(me\s+)?(to\s+)?(an?\s+)?(agent|human|person)\b/i,/\bconnect\s+me\s+(to|with)\s+(an?\s+)?(agent|human|person)\b/i,/\b(need|want)\s+(an?\s+)?(agent|human|representative|support)\b/i,/\bescalate\b/i,/\blive\s+person\b/i,/^\s*(human|agent|support|representative|person)\s*[.!?]*\s*$/i];
 var hist=[],waiting=false,asking=false,form=false,pending='';
+
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function linkify(h){return h.replace(/(https:\/\/[^\s<>"')\]]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
 function md(t){var c=esc(String(t||'').trim());c=c.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');var o=[],l=null;function cl(){if(l){o.push('</'+l+'>');l=null}}c.split(/\r?\n/).forEach(function(x){if(!x.trim()){cl();return}var b=x.match(/^\s*[-•*]\s+(.+)$/),n=x.match(/^\s*\d+\.\s+(.+)$/);if(b){if(l!=='ul'){cl();o.push('<ul>');l='ul'}o.push('<li>'+b[1]+'</li>')}else if(n){if(l!=='ol'){cl();o.push('<ol>');l='ol'}o.push('<li>'+n[1]+'</li>')}else{cl();o.push('<p>'+x+'</p>')}});cl();return linkify(o.join(''))}
@@ -374,28 +377,73 @@ function bot(t){bub(md(t),'a');hist.push(['Ilerix',t])}
 function note(t){var d=document.createElement('div');d.className='cn';d.textContent=t;body.insertBefore(d,typ);body.scrollTop=body.scrollHeight}
 function quick(list){var w=document.createElement('div');w.className='cq';list.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];b.onclick=function(){w.remove();q[1]()};w.appendChild(b)});body.insertBefore(w,typ);body.scrollTop=body.scrollHeight}
 function hdr(w){st.textContent=w?'Connecting to agent…':'Online';dot.style.background=w?'#f59e0b':'var(--g)';end.hidden=!w}
+
 function transfer(t){if(waiting)return;waiting=true;pending=t||'';hdr(true);note('Requesting a live agent. This can take up to a minute…');setTimeout(function(){if(!waiting)return;waiting=false;hdr(false);bot('No agents are online right now. Please leave your details and our team will follow up shortly.');detailsForm()},2200)}
 end.onclick=function(){waiting=false;hdr(false);note('Request cancelled.')};
+
 function detailsForm(){if(form)return;form=true;var f=document.createElement('div');f.className='cform';f.innerHTML='<p>Leave your details and our team will get back to you.</p><input id="dn" placeholder="Your name" maxlength="100" autocomplete="name"><input id="de" type="email" placeholder="Email address" maxlength="200" autocomplete="email"><input id="dp" type="tel" placeholder="Phone (optional)" maxlength="50" autocomplete="tel"><div class="r"><button type="button" id="ds">Send details</button><button type="button" id="dc" class="g">Not now</button></div>';body.insertBefore(f,typ);body.scrollTop=body.scrollHeight;var q=function(s){return f.querySelector(s)};q('#dc').onclick=function(){f.remove();form=false};q('#ds').onclick=async function(){var n=q('#dn').value.trim(),e=q('#de').value.trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);q('#dn').style.boxShadow=n?'':'inset 0 0 0 2px #c2410c';q('#de').style.boxShadow=ok?'':'inset 0 0 0 2px #c2410c';if(!n||!ok)return;var b=q('#ds');b.disabled=true;b.textContent='Sending…';try{if(LEAD_ENDPOINT){var r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:e,phone:q('#dp').value.trim(),message:pending})});if(!r.ok)throw 0}}catch(x){note('We couldn’t send your details. Please try again.');b.disabled=false;b.textContent='Send details';return}f.remove();form=false;note('Thanks '+n+', we’ll contact you at '+e+'.');bot('Your details are with our team. Meanwhile, ask me anything.')}}
-async function ask(){var s=null;try{s=window.claude&&await claude.use('sample')}catch(e){}
-if(!s)throw {code:'none'};
-var tr=hist.slice(-10).map(function(h){return h[0]+': '+h[1]}).join('\n');
-var r=await s(SYS+'\n\nConversation so far:\n'+tr+'\nIlerix:',{cache:false,modelTier:'quick'});return r.text}
-async function send(t){user(t);if(waiting){bot('Still connecting you to an agent, please hold on…');return}
-if(AG.some(function(r){return r.test(t)})){transfer(t);return}
-asking=true;typ.classList.add('on');body.scrollTop=body.scrollHeight;
-try{var x=await ask(),h=/\[\[HUMAN\]\]/.test(x);x=x.replace(/\[\[HUMAN\]\]/g,'').trim();typ.classList.remove('on');bot(x);if(h)quick([['Talk to a person',function(){transfer(t)}]])}
-catch(e){typ.classList.remove('on');bot(e&&e.code==='not_granted'?'No problem. You can leave your details and our team will reply.':'I can’t reach my assistant brain right now. Please leave your details and our team will follow up.');detailsForm()}
-asking=false}
-function tgl(o){o=o===undefined?!win.classList.contains('on'):o;win.classList.toggle('on',o);if(o){badge.hidden=true;setTimeout(function(){inp.focus()},200)}}
+
+// ---- Backend connection ----
+var warmed=false;
+function warm(){if(warmed)return;warmed=true;fetch(API+'/api/warm').catch(function(){})}
+
+async function ask(){
+  var msgs=hist.slice(-10).map(function(h){
+    return {role:h[0]==='Visitor'?'user':'assistant',content:h[1]};
+  });
+  // the history starts with Ilerix's greeting; many models require the first turn to be from the user
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  if(!msgs.length)throw {code:'empty'};
+  var last=msgs[msgs.length-1].content;
+
+  var ctl=new AbortController();
+  var to=setTimeout(function(){ctl.abort()},60000); // allow for cold starts
+  try{
+    var r=await fetch(CHAT_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:msgs,message:last}),
+      signal:ctl.signal
+    });
+    if(!r.ok)throw {code:'http',status:r.status};
+    var d=await r.json();
+    var t=d.reply||d.response||d.message||d.text||d.answer||
+          (d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';
+    if(!t)throw {code:'empty'};
+    return String(t);
+  }finally{clearTimeout(to)}
+}
+
+async function send(t){
+  user(t);
+  if(waiting){bot('Still connecting you to an agent, please hold on…');return}
+  if(AG.some(function(r){return r.test(t)})){transfer(t);return}
+  asking=true;typ.classList.add('on');body.scrollTop=body.scrollHeight;
+  try{
+    var x=await ask(),h=/\[\[HUMAN\]\]/.test(x);
+    x=x.replace(/\[\[HUMAN\]\]/g,'').trim();
+    typ.classList.remove('on');
+    bot(x||'Sorry, I didn’t catch that. Could you rephrase?');
+    if(h)quick([['Talk to a person',function(){transfer(t)}]]);
+  }catch(e){
+    typ.classList.remove('on');
+    bot('I can’t reach my assistant right now. Please leave your details and our team will follow up.');
+    detailsForm();
+  }
+  asking=false;
+}
+
+function tgl(o){o=o===undefined?!win.classList.contains('on'):o;win.classList.toggle('on',o);if(o){warm();badge.hidden=true;setTimeout(function(){inp.focus()},200)}}
 $('#dockbtn').onclick=function(){tgl()};$('#cx').onclick=function(){tgl(false)};
 document.addEventListener('click',function(e){if(win.classList.contains('on')&&e.target.isConnected&&!$('#dock').contains(e.target))tgl(false)});
 function go(){var v=inp.value.trim();if(v&&!asking){inp.value='';send(v)}}
 $('#csend').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
+
 bot('Hi, I’m Ilerix. Ask me anything, in your own language.');
 quick([['How does it work?',function(){send('How does Ilerix work?')}],['Which languages?',function(){send('Which languages do you support?')}],['Talk to a person',function(){send('I want to talk to a person')}]]);
 document.querySelectorAll('#faq details p').forEach(function(p){p.style.cursor='pointer';p.title='Ask Ilerix about this';p.onclick=function(e){e.stopPropagation();var q=p.parentNode.querySelector('summary').textContent.trim();tgl(true);inp.value='Tell me more: '+q;inp.focus()}});
 setTimeout(function(){badge.hidden=true},6000);
+warm(); // wake the model server as soon as the page loads
 })();
 </script>
 </body>
