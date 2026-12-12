@@ -166,7 +166,56 @@ footer .w{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 footer p{max-width:520px;margin:0}
 @media(max-width:900px){nav ul{display:none}.hero .w,.split,.pv,.fin{grid-template-columns:1fr}.stick{position:static}.orbit{opacity:.5}.sb{grid-template-columns:1fr;padding-left:0}.row{grid-template-columns:52px 1fr;gap:12px 16px}.row .tg,.row .md{grid-column:2}section{padding:76px 0}.fin{padding:48px 26px}.f1{left:-8px}.f2{right:-8px}.phone{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){h1 .ln>span{animation:none;transform:none}.swap{animation:none}html{scroll-behavior:auto}}
+[hidden]{display:none!important}
+.dock{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dockbtn{position:relative;background:none;border:0;padding:0;cursor:pointer;display:block;line-height:0}
+exode-mascot:not(:defined){display:none}
+exode-mascot:defined+.mfb{display:none}
+.mfb{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1.5px var(--line),0 16px 32px -12px rgba(6,18,38,.55);transition:transform .2s}
+.dockbtn:hover .mfb{transform:scale(1.07)}
+.cbadge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:50%;background:var(--o);color:#fff;font:700 12px/24px 'Instrument Sans',sans-serif;text-align:center;box-shadow:0 0 0 2px var(--cream)}
+.cw{width:min(390px,calc(100vw - 32px));height:min(540px,calc(100dvh - 330px));min-height:360px;background:var(--paper);border-radius:28px;box-shadow:0 0 0 1px var(--line),0 34px 60px -22px rgba(6,18,38,.55);display:none;flex-direction:column;overflow:hidden}
+.cw.on{display:flex;animation:su .28s ease}
+@keyframes su{from{opacity:0;transform:translateY(16px)}}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--ink);color:#fff}
+.chd .who{display:flex;align-items:center;gap:12px;min-width:0}
+.av2{width:42px;height:42px;border-radius:50%;background:var(--cream);display:grid;place-items:center;flex:none}
+.chd b{display:block;font:700 18px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.chd small{display:flex;align-items:center;gap:6px;font-size:12px;color:#b9c6dc;margin-top:3px}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.row2{display:flex;gap:8px;align-items:center}
+.cend{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.cx{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center}.cx svg{transform:rotate(45deg)}
+.cbd{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--cream)}
+.cmsg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;word-wrap:break-word}
+.cmsg p{margin:0 0 8px}.cmsg p:last-of-type{margin:0}.cmsg ul,.cmsg ol{margin:6px 0 6px 18px;padding:0}.cmsg a{text-decoration:underline;color:inherit}
+.cmsg.a{background:var(--sand);align-self:flex-start;border-bottom-left-radius:5px}
+.cmsg.u{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.ts{font-size:10px;opacity:.6;margin-top:6px;text-align:right}
+.cn{align-self:center;max-width:92%;text-align:center;font-size:11.5px;color:var(--mute);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:5px 12px;border-radius:999px}
+.ctyp{display:none;align-self:flex-start;gap:5px;background:var(--sand);padding:14px 16px;border-radius:18px}
+.ctyp.on{display:flex}
+.ctyp span{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.4;animation:ty 1.3s infinite}
+.ctyp span:nth-child(2){animation-delay:.2s}.ctyp span:nth-child(3){animation-delay:.4s}
+@keyframes ty{30%{opacity:1;transform:translateY(-4px)}}
+.cq{align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px}
+.cq button{border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font:600 13px 'Instrument Sans',sans-serif;color:var(--ink);transition:.2s}
+.cq button:hover{background:var(--ink);color:#fff}
+.cform{align-self:stretch;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cform p{margin:0;font-size:13.5px;font-weight:600}
+.cform input{padding:10px 14px;border-radius:12px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font:500 14px 'Instrument Sans',sans-serif;color:var(--ink)}
+.cform .r{display:flex;gap:8px}
+.cform button{flex:1;padding:10px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.cform button.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.cform button:disabled{opacity:.6}
+.cf{display:flex;gap:8px;padding:12px;background:var(--paper);border-top:1px solid var(--line)}
+.cin{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font:500 16px 'Instrument Sans',sans-serif;color:var(--ink)}
+.cin:focus{outline:3px solid var(--o);outline-offset:0}
+.csend{width:46px;border:0;border-radius:50%;background:var(--o);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+@media(max-width:640px){exode-mascot{width:140px!important}.dock{right:12px}.cw{height:min(520px,calc(100dvh - 240px))}}
 </style>
+<script src="https://www.exodeui.com/mascots/exode-mascot.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -299,6 +348,55 @@ $$('#role button').forEach(function(b){b.onclick=function(){setR(b.dataset.r)}})
 $('#reg').onclick=function(){setR('expert')};
 $('#go').onclick=function(){var v=$('#em').value.trim(),e=$('#err');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){e.textContent='Enter a valid email address, like you@email.com.';return}
 $('#fm').innerHTML='<div class="ok"><svg class="i"><use href="#ck"/></svg><h3>You’re on the list</h3><p>'+(role==='expert'?'We will email you about joining the expert network.':'We will email you when Ilerix opens in '+ln.value+'.')+'</p></div>'};
+</script>
+<div class="dock" id="dock">
+<div class="cw" id="cw" role="dialog" aria-label="Chat with Ilerix">
+<div class="chd"><div class="who"><div class="av2"><i class="lm" style="width:30px;height:27px"></i></div><div><b>Ilerix</b><small><span class="sd" id="cdot"></span><span id="cst">Online</span></small></div></div><div class="row2"><button class="cend" id="cend" type="button" hidden>Cancel</button><button class="cx" id="cx" type="button" aria-label="Close chat"><svg class="i"><use href="#pl"/></svg></button></div></div>
+<div class="cbd" id="cbd"><div class="ctyp" id="ctyp"><span></span><span></span><span></span></div></div>
+<div class="cf"><input class="cin" id="cin" placeholder="Ask in any language" maxlength="1000" autocomplete="off" aria-label="Message"><button class="csend" id="csend" type="button" aria-label="Send"><svg class="i"><use href="#up"/></svg></button></div>
+</div>
+<button class="dockbtn" id="dockbtn" type="button" aria-label="Chat with Ilerix"><exode-mascot src="/tuki.exode" style="width:240px"></exode-mascot><span class="mfb"><i class="lm"></i></span><span class="cbadge" id="cbadge">1</span></button>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var win=$('#cw'),body=$('#cbd'),inp=$('#cin'),typ=$('#ctyp'),badge=$('#cbadge'),st=$('#cst'),dot=$('#cdot'),end=$('#cend');
+var LEAD_ENDPOINT='';
+var SYS="You are Ilerix, the friendly assistant. Ilerix is a sexual health platform that is opening soon (people can join the waitlist on this page). It offers private chat in Shona, Ndebele, Yoruba, Igbo, Hausa and English, camera-guided screening support that helps people decide on next steps and does not diagnose, a network of verified experts (doctors, counsellors, pharmacists, educators) reachable by chat, voice or video, and privacy controls so people choose what an expert sees. Rules: be warm, calm and non-judgemental; keep answers under 80 words; reply in the language the person writes in when it is one of the supported languages; never diagnose or give prescriptions; for emergencies tell them to contact local emergency services; never invent prices, launch dates, locations or features that are not listed here. If the person needs a human, is distressed, or you cannot answer, end your reply with [[HUMAN]].";
+var AG=[/\b(speak|talk|chat)\s+(to|with)\s+(a\s+|an\s+)?(human|agent|person|representative|rep|staff|support)\b/i,/\b(human|live)\s+(agent|support|help|chat)\b/i,/\btransfer\s+(me\s+)?(to\s+)?(an?\s+)?(agent|human|person)\b/i,/\bconnect\s+me\s+(to|with)\s+(an?\s+)?(agent|human|person)\b/i,/\b(need|want)\s+(an?\s+)?(agent|human|representative|support)\b/i,/\bescalate\b/i,/\blive\s+person\b/i,/^\s*(human|agent|support|representative|person)\s*[.!?]*\s*$/i];
+var hist=[],waiting=false,asking=false,form=false,pending='';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function linkify(h){return h.replace(/(https:\/\/[^\s<>"')\]]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
+function md(t){var c=esc(String(t||'').trim());c=c.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');var o=[],l=null;function cl(){if(l){o.push('</'+l+'>');l=null}}c.split(/\r?\n/).forEach(function(x){if(!x.trim()){cl();return}var b=x.match(/^\s*[-•*]\s+(.+)$/),n=x.match(/^\s*\d+\.\s+(.+)$/);if(b){if(l!=='ul'){cl();o.push('<ul>');l='ul'}o.push('<li>'+b[1]+'</li>')}else if(n){if(l!=='ol'){cl();o.push('<ol>');l='ol'}o.push('<li>'+n[1]+'</li>')}else{cl();o.push('<p>'+x+'</p>')}});cl();return linkify(o.join(''))}
+function bub(h,c){var d=document.createElement('div');d.className='cmsg '+c;d.innerHTML=h+'<div class="ts">'+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</div>';body.insertBefore(d,typ);body.scrollTop=body.scrollHeight}
+function user(t){bub('<p>'+linkify(esc(t))+'</p>','u');hist.push(['Visitor',t])}
+function bot(t){bub(md(t),'a');hist.push(['Ilerix',t])}
+function note(t){var d=document.createElement('div');d.className='cn';d.textContent=t;body.insertBefore(d,typ);body.scrollTop=body.scrollHeight}
+function quick(list){var w=document.createElement('div');w.className='cq';list.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];b.onclick=function(){w.remove();q[1]()};w.appendChild(b)});body.insertBefore(w,typ);body.scrollTop=body.scrollHeight}
+function hdr(w){st.textContent=w?'Connecting to agent…':'Online';dot.style.background=w?'#f59e0b':'var(--g)';end.hidden=!w}
+function transfer(t){if(waiting)return;waiting=true;pending=t||'';hdr(true);note('Requesting a live agent. This can take up to a minute…');setTimeout(function(){if(!waiting)return;waiting=false;hdr(false);bot('No agents are online right now. Please leave your details and our team will follow up shortly.');detailsForm()},2200)}
+end.onclick=function(){waiting=false;hdr(false);note('Request cancelled.')};
+function detailsForm(){if(form)return;form=true;var f=document.createElement('div');f.className='cform';f.innerHTML='<p>Leave your details and our team will get back to you.</p><input id="dn" placeholder="Your name" maxlength="100" autocomplete="name"><input id="de" type="email" placeholder="Email address" maxlength="200" autocomplete="email"><input id="dp" type="tel" placeholder="Phone (optional)" maxlength="50" autocomplete="tel"><div class="r"><button type="button" id="ds">Send details</button><button type="button" id="dc" class="g">Not now</button></div>';body.insertBefore(f,typ);body.scrollTop=body.scrollHeight;var q=function(s){return f.querySelector(s)};q('#dc').onclick=function(){f.remove();form=false};q('#ds').onclick=async function(){var n=q('#dn').value.trim(),e=q('#de').value.trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);q('#dn').style.boxShadow=n?'':'inset 0 0 0 2px #c2410c';q('#de').style.boxShadow=ok?'':'inset 0 0 0 2px #c2410c';if(!n||!ok)return;var b=q('#ds');b.disabled=true;b.textContent='Sending…';try{if(LEAD_ENDPOINT){var r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:e,phone:q('#dp').value.trim(),message:pending})});if(!r.ok)throw 0}}catch(x){note('We couldn’t send your details. Please try again.');b.disabled=false;b.textContent='Send details';return}f.remove();form=false;note('Thanks '+n+', we’ll contact you at '+e+'.');bot('Your details are with our team. Meanwhile, ask me anything.')}}
+async function ask(){var s=null;try{s=window.claude&&await claude.use('sample')}catch(e){}
+if(!s)throw {code:'none'};
+var tr=hist.slice(-10).map(function(h){return h[0]+': '+h[1]}).join('\n');
+var r=await s(SYS+'\n\nConversation so far:\n'+tr+'\nIlerix:',{cache:false,modelTier:'quick'});return r.text}
+async function send(t){user(t);if(waiting){bot('Still connecting you to an agent, please hold on…');return}
+if(AG.some(function(r){return r.test(t)})){transfer(t);return}
+asking=true;typ.classList.add('on');body.scrollTop=body.scrollHeight;
+try{var x=await ask(),h=/\[\[HUMAN\]\]/.test(x);x=x.replace(/\[\[HUMAN\]\]/g,'').trim();typ.classList.remove('on');bot(x);if(h)quick([['Talk to a person',function(){transfer(t)}]])}
+catch(e){typ.classList.remove('on');bot(e&&e.code==='not_granted'?'No problem. You can leave your details and our team will reply.':'I can’t reach my assistant brain right now. Please leave your details and our team will follow up.');detailsForm()}
+asking=false}
+function tgl(o){o=o===undefined?!win.classList.contains('on'):o;win.classList.toggle('on',o);if(o){badge.hidden=true;setTimeout(function(){inp.focus()},200)}}
+$('#dockbtn').onclick=function(){tgl()};$('#cx').onclick=function(){tgl(false)};
+document.addEventListener('click',function(e){if(win.classList.contains('on')&&e.target.isConnected&&!$('#dock').contains(e.target))tgl(false)});
+function go(){var v=inp.value.trim();if(v&&!asking){inp.value='';send(v)}}
+$('#csend').onclick=go;inp.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
+bot('Hi, I’m Ilerix. Ask me anything, in your own language.');
+quick([['How does it work?',function(){send('How does Ilerix work?')}],['Which languages?',function(){send('Which languages do you support?')}],['Talk to a person',function(){send('I want to talk to a person')}]]);
+document.querySelectorAll('#faq details p').forEach(function(p){p.style.cursor='pointer';p.title='Ask Ilerix about this';p.onclick=function(e){e.stopPropagation();var q=p.parentNode.querySelector('summary').textContent.trim();tgl(true);inp.value='Tell me more: '+q;inp.focus()}});
+setTimeout(function(){badge.hidden=true},6000);
+})();
 </script>
 </body>
 </html>
