@@ -364,6 +364,7 @@ var win=$('#cw'),body=$('#cbd'),inp=$('#cin'),typ=$('#ctyp'),badge=$('#cbadge'),
 var API='https://ilerix-web-assistant.vercel.app';
 var CHAT_ENDPOINT=API+'/api/chat';
 var LEAD_ENDPOINT=''; // optional: your lead-capture URL (POST JSON {name,email,phone,message})
+var DEBUG=true;       // set to false once everything works
 
 var AG=[/\b(speak|talk|chat)\s+(to|with)\s+(a\s+|an\s+)?(human|agent|person|representative|rep|staff|support)\b/i,/\b(human|live)\s+(agent|support|help|chat)\b/i,/\btransfer\s+(me\s+)?(to\s+)?(an?\s+)?(agent|human|person)\b/i,/\bconnect\s+me\s+(to|with)\s+(an?\s+)?(agent|human|person)\b/i,/\b(need|want)\s+(an?\s+)?(agent|human|representative|support)\b/i,/\bescalate\b/i,/\blive\s+person\b/i,/^\s*(human|agent|support|representative|person)\s*[.!?]*\s*$/i];
 var hist=[],waiting=false,asking=false,form=false,pending='';
@@ -386,32 +387,43 @@ function detailsForm(){if(form)return;form=true;var f=document.createElement('di
 // ---- Backend connection ----
 var warmed=false;
 function warm(){if(warmed)return;warmed=true;fetch(API+'/api/warm').catch(function(){})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
+// Backend contract: POST {message, history:[{role,content}]}
+//   -> 200 {response, needs_human}   |   503 {error:"warming_up"} while the model wakes
 async function ask(){
-  var msgs=hist.slice(-10).map(function(h){
-    return {role:h[0]==='Visitor'?'user':'assistant',content:h[1]};
-  });
-  // the history starts with Ilerix's greeting; many models require the first turn to be from the user
-  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
-  if(!msgs.length)throw {code:'empty'};
-  var last=msgs[msgs.length-1].content;
-
-  var ctl=new AbortController();
-  var to=setTimeout(function(){ctl.abort()},60000); // allow for cold starts
-  try{
-    var r=await fetch(CHAT_ENDPOINT,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:msgs,message:last}),
-      signal:ctl.signal
-    });
-    if(!r.ok)throw {code:'http',status:r.status};
-    var d=await r.json();
-    var t=d.reply||d.response||d.message||d.text||d.answer||
-          (d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';
-    if(!t)throw {code:'empty'};
-    return String(t);
-  }finally{clearTimeout(to)}
+  // hist already contains the visitor's latest message; the backend wants it separately
+  var all=hist.map(function(h){return {role:h[0]==='Visitor'?'user':'assistant',content:h[1]}});
+  var last=all.pop();
+  var history=all.slice(-8);
+  var tries=0,noted=false;
+  while(true){
+    var r,to;
+    try{
+      var ctl=new AbortController();
+      to=setTimeout(function(){ctl.abort()},70000);
+      r=await fetch(CHAT_ENDPOINT,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:last.content,history:history}),
+        signal:ctl.signal
+      });
+      clearTimeout(to);
+    }catch(err){
+      clearTimeout(to);
+      console.error('Network/CORS error:',err);
+      throw {code:'network',detail:String(err)};
+    }
+    var d={};try{d=await r.json()}catch(e){}
+    if(r.status===503&&d.error==='warming_up'&&tries<6){
+      tries++;
+      if(!noted){noted=true;note('Waking up the assistant. This can take a minute…')}
+      await sleep(8000);
+      continue;
+    }
+    if(!r.ok)throw {code:d.error||'http',status:r.status};
+    return {text:d.response||'',human:!!d.needs_human};
+  }
 }
 
 async function send(t){
@@ -420,15 +432,16 @@ async function send(t){
   if(AG.some(function(r){return r.test(t)})){transfer(t);return}
   asking=true;typ.classList.add('on');body.scrollTop=body.scrollHeight;
   try{
-    var x=await ask(),h=/\[\[HUMAN\]\]/.test(x);
-    x=x.replace(/\[\[HUMAN\]\]/g,'').trim();
+    var res=await ask();
     typ.classList.remove('on');
-    bot(x||'Sorry, I didn’t catch that. Could you rephrase?');
-    if(h)quick([['Talk to a person',function(){transfer(t)}]]);
+    bot(res.text||'Sorry, I didn’t catch that. Could you rephrase?');
+    if(res.human)quick([['Talk to a person',function(){transfer(t)}]]);
   }catch(e){
+    console.error(e);
     typ.classList.remove('on');
-    bot('I can’t reach my assistant right now. Please leave your details and our team will follow up.');
-    detailsForm();
+    if(DEBUG)note('Debug: '+(e.code||'')+' '+(e.status||'')+' '+(e.detail||e.message||''));
+    bot(e&&e.code==='warming_up'?'The assistant is still waking up. Please try again in a minute.':'I can’t reach my assistant right now. Please leave your details and our team will follow up.');
+    if(!(e&&e.code==='warming_up'))detailsForm();
   }
   asking=false;
 }
@@ -443,7 +456,7 @@ bot('Hi, I’m Ilerix. Ask me anything, in your own language.');
 quick([['How does it work?',function(){send('How does Ilerix work?')}],['Which languages?',function(){send('Which languages do you support?')}],['Talk to a person',function(){send('I want to talk to a person')}]]);
 document.querySelectorAll('#faq details p').forEach(function(p){p.style.cursor='pointer';p.title='Ask Ilerix about this';p.onclick=function(e){e.stopPropagation();var q=p.parentNode.querySelector('summary').textContent.trim();tgl(true);inp.value='Tell me more: '+q;inp.focus()}});
 setTimeout(function(){badge.hidden=true},6000);
-warm(); // wake the model server as soon as the page loads
+warm(); // wake the backend as soon as the page loads
 })();
 </script>
 </body>
