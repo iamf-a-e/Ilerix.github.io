@@ -171,7 +171,7 @@ footer p{max-width:520px;margin:0}
 .dock>*{pointer-events:auto}
 .dockbtn{position:relative;background:none;border:0;padding:0;cursor:pointer;display:block;line-height:0}
 exode-mascot:not(:defined){display:none}
-exode-mascot:defined+.mfb{display:none}
+.dockbtn.has-mascot .mfb{display:none}
 .mfb{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1.5px var(--line),0 16px 32px -12px rgba(6,18,38,.55);transition:transform .2s}
 .dockbtn:hover .mfb{transform:scale(1.07)}
 .cbadge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:50%;background:var(--o);color:#fff;font:700 12px/24px 'Instrument Sans',sans-serif;text-align:center;box-shadow:0 0 0 2px var(--cream)}
@@ -361,7 +361,7 @@ $('#fm').innerHTML='<div class="ok"><svg class="i"><use href="#ck"/></svg><h3>Yo
 (function(){
 var $=function(s){return document.querySelector(s)};
 var win=$('#cw'),body=$('#cbd'),inp=$('#cin'),typ=$('#ctyp'),badge=$('#cbadge'),st=$('#cst'),dot=$('#cdot'),end=$('#cend');
-
+if(window.customElements){customElements.whenDefined('exode-mascot').then(function(){$('#dockbtn').classList.add('has-mascot')})}
 var API='https://ilerix-web-assistant.vercel.app';
 var CHAT_ENDPOINT=API+'/api/chat';
 var LEAD_ENDPOINT=''; // optional: your lead-capture URL (POST JSON {name,email,phone,message})
